@@ -1,3 +1,3 @@
 export NODE_OPTIONS=--openssl-legacy-provider
 
-yarn dev
+yarn dev --host --port 3000

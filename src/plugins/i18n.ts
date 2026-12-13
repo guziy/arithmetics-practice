@@ -5,6 +5,8 @@ import { createI18n } from 'vue-i18n'
 
 const messages = {
   'fr': {
+         'app_name': 'Arithmétique',
+         'app_tagline': 'Entraîne-toi, un calcul à la fois',
          'hello': 'Salut',
          'guest': 'Invité',
          'pls_enter_your_name': 'Entrez votre nom SVP',
@@ -35,7 +37,10 @@ const messages = {
          'show_all_equations': "Afficher tous les équations",
          'sec': "sec",
         },
-  'en': {'hello': 'Hi',
+  'en': {
+         'app_name': 'Arithmetics',
+         'app_tagline': 'Practice one equation at a time',
+         'hello': 'Hi',
          'guest': 'Guest',
          'pls_enter_your_name': 'Please enter your name',
          'lets_do_few_exercises': "let's do few exercises",
@@ -64,7 +69,10 @@ const messages = {
          'i_can_compute_numbers_up_to': "I can compute numbers up to",
          'show_all_equations': "Show all equations",
         },
-  'uk': {'hello': 'Привіт',
+  'uk': {
+        'app_name': 'Арифметика',
+        'app_tagline': 'Тренуйся — одне рівняння за раз',
+        'hello': 'Привіт',
         'guest': 'Гість',
         'pls_enter_your_name': "Будь ласка, введіть своє ім'я",
         'lets_do_few_exercises': "виконаємо кілька вправ",
