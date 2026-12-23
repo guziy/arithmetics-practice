@@ -62,15 +62,27 @@
 
     const v$ = useVuelidate(validations, equation_options)
     const isRunning = ref(false)
+    const showOperationError = ref(false)
 
     const fieldMessage = (field: { $error: boolean; $errors: { $message: unknown }[] }) => {
         if (!field.$error || field.$errors.length === 0) return ''
         return String(field.$errors[0].$message ?? '')
     }
 
+    const onOperationsChange = (operations: string[]) => {
+        v$.value.active_operation_ids.$touch()
+        showOperationError.value = operations.length === 0
+    }
+
     const onStart = async () => {
         if (isRunning.value) {
             isRunning.value = false
+            return
+        }
+
+        if (equation_options.active_operation_ids.length === 0) {
+            showOperationError.value = true
+            v$.value.active_operation_ids.$touch()
             return
         }
 
@@ -114,12 +126,12 @@
 
         <el-form-item
           :label="t('choose_operations')"
-          :error="fieldMessage(v$.active_operation_ids)"
+          :error="showOperationError ? t('you_need_to_select_at_least_one_operation') : fieldMessage(v$.active_operation_ids)"
         >
           <el-checkbox-group
             v-model="equation_options.active_operation_ids"
             class="operations"
-            @change="v$.active_operation_ids.$touch()"
+            @change="onOperationsChange"
           >
             <el-checkbox
               v-for="op in equation_options.operations"
@@ -147,6 +159,7 @@
       </el-form>
       <el-button
         :type="isRunning ? 'danger' : 'primary'"
+        :disabled="!isRunning && equation_options.active_operation_ids.length === 0"
         class="start-button"
         :class="{ 'is-running': isRunning }"
         @click="onStart"
@@ -311,6 +324,15 @@
   transform: translateY(-1px);
   box-shadow: 0 14px 28px rgba(20, 127, 117, 0.34);
   background: linear-gradient(180deg, #34c4b4, #1aa294) !important;
+}
+
+.start-button.is-disabled {
+  color: #eef1f2 !important;
+  background: #89949a !important;
+  box-shadow: none;
+  cursor: not-allowed;
+  filter: none;
+  transform: none;
 }
 
 .start-button.is-running {
