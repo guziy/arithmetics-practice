@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import TopMenu from './components/TopMenu.vue';
-import OptionsBlock from './components/OptionsBlock.vue';
+import Options from './components/Options.vue';
 </script>
 
 <template>
@@ -8,7 +8,7 @@ import OptionsBlock from './components/OptionsBlock.vue';
     <div class="atmosphere" aria-hidden="true" />
     <TopMenu />
     <main>
-      <OptionsBlock />
+      <Options />
     </main>
   </div>
 </template>

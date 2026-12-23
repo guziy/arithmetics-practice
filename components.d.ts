@@ -8,9 +8,10 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    EquationBlock: typeof import('./src/components/EquationBlock.vue')['default']
+    Equation: typeof import('./src/components/Equation.vue')['default']
+    EquationList: typeof import('./src/components/EquationList.vue')['default']
     Footer: typeof import('./src/components/Footer.vue')['default']
-    OptionsBlock: typeof import('./src/components/OptionsBlock.vue')['default']
+    Options: typeof import('./src/components/Options.vue')['default']
     TopMenu: typeof import('./src/components/TopMenu.vue')['default']
   }
 }

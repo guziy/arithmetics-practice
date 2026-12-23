@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { reactive, computed, watch } from 'vue'
+    import { reactive, computed, ref, watch } from 'vue'
     import { useI18n } from 'vue-i18n'
     import { required, minValue, maxValue, integer, helpers } from '@vuelidate/validators'
     import useVuelidate from '@vuelidate/core'
@@ -11,6 +11,7 @@
         num_upper_limit_list
     } from '../util/constants'
     import { get_operations } from '../util/operations'
+    import EquationList from './EquationList.vue'
 
     const { t, locale } = useI18n()
 
@@ -60,6 +61,7 @@
     }))
 
     const v$ = useVuelidate(validations, equation_options)
+    const isRunning = ref(false)
 
     const fieldMessage = (field: { $error: boolean; $errors: { $message: unknown }[] }) => {
         if (!field.$error || field.$errors.length === 0) return ''
@@ -67,8 +69,14 @@
     }
 
     const onStart = async () => {
+        if (isRunning.value) {
+            isRunning.value = false
+            return
+        }
+
         const valid = await v$.value.$validate()
         if (!valid) return
+        isRunning.value = true
     }
 </script>
 
@@ -80,9 +88,7 @@
     </header>
 
     <section class="setup">
-      <p class="greeting">{{ t('hello') }}</p>
-
-      <el-form label-position="top" class="setup-form" @submit.prevent="onStart">
+      <el-form label-position="top" class="setup-form" :disabled="isRunning" @submit.prevent="onStart">
         <el-form-item :label="t('pls_enter_your_name')">
           <el-input
             id="user-name-input"
@@ -127,7 +133,7 @@
           </el-checkbox-group>
         </el-form-item>
 
-        <el-form-item :label="t('i_can_compute_numbers_up_to')">
+        <el-form-item :label="t('choose_maximum_number')">
           <el-select v-model="equation_options.current_num_max" class="limit-select">
             <el-option
               v-for="alimit in num_upper_limit_list"
@@ -138,17 +144,23 @@
           </el-select>
         </el-form-item>
 
-        <el-button type="primary" native-type="submit" class="start-button">
-          {{ t('yes_lets_start') }}
-        </el-button>
       </el-form>
+      <el-button
+        :type="isRunning ? 'danger' : 'primary'"
+        class="start-button"
+        :class="{ 'is-running': isRunning }"
+        @click="onStart"
+      >
+        {{ isRunning ? t('stop') : t('yes_lets_start') }}
+      </el-button>
     </section>
+    <EquationList v-if="isRunning" :count="equation_options.numberOfEquations" />
   </section>
 </template>
 
 <style scoped>
 .setup-wrap {
-  width: min(440px, 100%);
+  width: min(900px, 100%);
   margin: 0 auto;
   animation: rise-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -177,6 +189,8 @@
 }
 
 .setup {
+  width: min(440px, 100%);
+  margin: 0 auto;
   padding: 26px 24px 22px;
   background: linear-gradient(180deg, rgba(244, 250, 247, 0.97), rgba(244, 250, 247, 0.94));
   color: #15232c;
@@ -187,15 +201,6 @@
     0 1px 0 rgba(255, 255, 255, 0.5) inset,
     0 24px 50px rgba(0, 0, 0, 0.28);
   backdrop-filter: blur(8px);
-}
-
-.greeting {
-  margin: 0 0 18px;
-  font-family: var(--font-display);
-  font-size: 1.55rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: #102029;
 }
 
 .setup-form :deep(.el-form-item__label) {
@@ -306,6 +311,20 @@
   transform: translateY(-1px);
   box-shadow: 0 14px 28px rgba(20, 127, 117, 0.34);
   background: linear-gradient(180deg, #34c4b4, #1aa294) !important;
+}
+
+.start-button.is-running {
+  --el-button-bg-color: #c0392b;
+  --el-button-border-color: #c0392b;
+  --el-button-hover-bg-color: #d64536;
+  --el-button-hover-border-color: #d64536;
+  background: linear-gradient(180deg, #e74c3c, #c0392b) !important;
+  box-shadow: 0 10px 24px rgba(192, 57, 43, 0.28);
+}
+
+.start-button.is-running:hover {
+  background: linear-gradient(180deg, #f05a4a, #d64536) !important;
+  box-shadow: 0 14px 28px rgba(192, 57, 43, 0.34);
 }
 
 .start-button:active {
