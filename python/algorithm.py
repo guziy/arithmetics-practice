@@ -4,9 +4,10 @@
 this is a stance for generating arithmetic equations in javascript
 """
 
+import random
 from dataclasses import dataclass
 from enum import Enum
-import random
+
 
 class Operation(Enum):
     add = "add"
@@ -55,16 +56,17 @@ def get_second_num(n1, op, v_max):
     """
     Get the second number for building equation
     """
-    limit = n1 - 1
-
+    upper_limit = n1
+    lower_limit = 0
+    
     if op in [Operation.add, Operation.sub]:
-        limit = min(limit, v_max - n1)
+        upper_limit = min(upper_limit, v_max - n1)
     elif op in [Operation.mul, Operation.div]:
-        limit = min(limit, v_max // n1)
+        lower_limit = 1
     else:
         raise ValueError(f"Unknown operation id: {op}")
 
-    return random.randint(1, limit)
+    return random.randint(lower_limit, upper_limit)
 
 
 def generate_list_of_equations(n: int) -> list[Equation]:
@@ -75,7 +77,12 @@ def generate_list_of_equations(n: int) -> list[Equation]:
         op = random.choice(list(Operation))
         # when we have division or mult n2
         # has a too big of a prob to be 1
-        n1 = random.randint(2, v_max - 1)
+
+        if op in [Operation.mul, Operation.div]:
+            n1 = random.randint(1, int((v_max) ** 0.5))
+        else:
+            n1 = random.randint(2, v_max)
+    
         n2 = get_second_num(n1, op, v_max)
 
         if op == Operation.add:
