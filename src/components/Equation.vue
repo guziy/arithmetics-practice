@@ -181,8 +181,8 @@ const onAnswerEnter = async (event: KeyboardEvent) => {
   padding: 0 10px;
   border: 1px solid rgba(15, 40, 48, 0.2);
   border-radius: 7px;
-  color: var(--teal-deep);
-  background: #fff;
+  color: #fff;
+  background: var(--teal-deep);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
@@ -190,7 +190,7 @@ const onAnswerEnter = async (event: KeyboardEvent) => {
 }
 
 .validate-button:hover:not(:disabled) {
-  background: #eaf7f4;
+  background: #1aa294;
 }
 
 .validate-button:disabled {
