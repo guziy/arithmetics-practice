@@ -22,7 +22,9 @@ const visibleEquations = computed(() => (
 
 onMounted(async () => {
   await nextTick()
-  listRef.value?.querySelector<HTMLInputElement>('.answer-input:not(:disabled)')?.focus()
+  const firstEquation = listRef.value?.querySelector<HTMLElement>('.equation')
+  firstEquation?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  listRef.value?.querySelector<HTMLInputElement>('.answer-input:not(:disabled)')?.focus({ preventScroll: true })
 })
 
 const onEquationValidated = (eqId: number, isCorrect: boolean) => {
