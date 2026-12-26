@@ -42,14 +42,20 @@ class Equation:
     user_input: int | None = None
 
     def __str__(self) -> str:
-        res = operation_functions[self.operation](self.x1, self.x2)
+        x3 = operation_functions[self.operation](self.x1, self.x2)
 
         place_holder = "_____"
         x1_s = place_holder if self.hidden_index == 0 else str(self.x1)
         x2_s = place_holder if self.hidden_index == 1 else str(self.x2)
-        x3_s = place_holder if self.hidden_index == 2 else str(res)
+        x3_s = place_holder if self.hidden_index == 2 else str(x3)
 
         return f"{x1_s} {operation_symbols[self.operation]} {x2_s} = {x3_s}"
+
+    def validate_user_input(self, user_input: int | None) -> bool:
+        if user_input is None:
+            return False
+        x3 = operation_functions[self.operation](self.x1, self.x2)
+        return user_input == [self.x1, self.x2, x3][self.hidden_index]
 
 
 def get_second_num(n1, op, v_max):
