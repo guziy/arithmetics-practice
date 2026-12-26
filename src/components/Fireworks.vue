@@ -33,16 +33,17 @@ let animationFrame = 0
 let width = 0
 let height = 0
 let lastLaunch = 0
+let lastFrame = 0
 let nextLaunchDelay = 350
 let reduceMotion = false
 
 const randomBetween = (min: number, max: number) => Math.random() * (max - min) + min
 
 const burst = (x: number, y: number, mainColor: string, accent: string) => {
-  const sparkCount = 68
+  const sparkCount = 96
   for (let index = 0; index < sparkCount; index += 1) {
     const angle = (Math.PI * 2 * index) / sparkCount + randomBetween(-0.035, 0.035)
-    const speed = randomBetween(1.5, index % 5 === 0 ? 5.8 : 4.3)
+    const speed = randomBetween(1.8, index % 5 === 0 ? 6.2 : 4.8)
     const color = index % 7 === 0 ? '#fff7df' : index % 3 === 0 ? accent : mainColor
     sparks.push({
       x,
@@ -51,10 +52,10 @@ const burst = (x: number, y: number, mainColor: string, accent: string) => {
       previousY: y,
       velocityX: Math.cos(angle) * speed,
       velocityY: Math.sin(angle) * speed,
-      life: randomBetween(42, 78),
-      maxLife: 78,
+      life: randomBetween(58, 100),
+      maxLife: 100,
       color,
-      width: randomBetween(1, 2.2),
+      width: randomBetween(1.6, 3),
     })
   }
 }
@@ -112,12 +113,14 @@ const resizeCanvas = () => {
 
 const animate = (timestamp: number) => {
   if (!context) return
+  const delta = lastFrame ? Math.min((timestamp - lastFrame) / (1000 / 60), 2.5) : 1
+  lastFrame = timestamp
   context.clearRect(0, 0, width, height)
 
   if (timestamp - lastLaunch >= nextLaunchDelay) {
     launchRocket()
     lastLaunch = timestamp
-    nextLaunchDelay = randomBetween(650, 1050)
+    nextLaunchDelay = randomBetween(480, 780)
   }
 
   context.save()
@@ -126,14 +129,14 @@ const animate = (timestamp: number) => {
   for (let index = rockets.length - 1; index >= 0; index -= 1) {
     const rocket = rockets[index]
     const oldY = rocket.y
-    rocket.y -= rocket.speed
+    rocket.y -= rocket.speed * delta
     context.strokeStyle = rocket.color
-    context.globalAlpha = 0.72
-    context.lineWidth = 2
-    context.shadowBlur = 9
+    context.globalAlpha = 0.98
+    context.lineWidth = 3
+    context.shadowBlur = 17
     context.shadowColor = rocket.color
     context.beginPath()
-    context.moveTo(rocket.x, oldY + 3)
+    context.moveTo(rocket.x, oldY + rocket.speed * delta * 0.75)
     context.lineTo(rocket.x, rocket.y)
     context.stroke()
 
@@ -147,22 +150,23 @@ const animate = (timestamp: number) => {
     const spark = sparks[index]
     spark.previousX = spark.x
     spark.previousY = spark.y
-    spark.x += spark.velocityX
-    spark.y += spark.velocityY
-    spark.velocityX *= 0.985
-    spark.velocityY = spark.velocityY * 0.985 + 0.035
-    spark.life -= 1
+    spark.x += spark.velocityX * delta
+    spark.y += spark.velocityY * delta
+    const drag = 0.985 ** delta
+    spark.velocityX *= drag
+    spark.velocityY = spark.velocityY * drag + 0.035 * delta
+    spark.life -= delta
 
     if (spark.life <= 0) {
       sparks.splice(index, 1)
       continue
     }
 
-    const fade = Math.min(1, spark.life / (spark.maxLife * 0.38))
-    context.globalAlpha = fade * 0.82
+    const fade = Math.min(1, spark.life / (spark.maxLife * 0.3))
+    context.globalAlpha = fade * 0.98
     context.strokeStyle = spark.color
     context.lineWidth = spark.width * fade
-    context.shadowBlur = 8
+    context.shadowBlur = 13
     context.shadowColor = spark.color
     context.beginPath()
     context.moveTo(spark.previousX, spark.previousY)
@@ -197,7 +201,7 @@ onBeforeUnmount(() => {
 .fireworks {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 6;
   overflow: hidden;
   pointer-events: none;
 }
