@@ -8,7 +8,7 @@
 .fireworks {
   position: fixed;
   inset: 0;
-  z-index: 6;
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
 }
