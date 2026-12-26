@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { reactive, computed, ref, watch } from 'vue'
+    import { reactive, computed, onBeforeUnmount, ref, watch } from 'vue'
     import { useI18n } from 'vue-i18n'
     import { required, minValue, maxValue, integer, helpers } from '@vuelidate/validators'
     import useVuelidate from '@vuelidate/core'
@@ -12,6 +12,9 @@
     } from '../util/constants'
     import { get_operations } from '../util/operations'
     import EquationList from './EquationList.vue'
+    import Fireworks from './Fireworks.vue'
+    import PrintPreview from './PrintPreview.vue'
+    import { generateListOfEquations, type Operation, type Equation } from '../util/equation'
 
     const { t, locale } = useI18n()
 
@@ -21,11 +24,14 @@
         numberOfEquations: DEFAULT_NUM_EQUATIONS,
         operations: get_operations(),
         active_operation_ids: initially_selected_operations,
-        current_num_max: num_upper_limit_list[0],
+        current_num_max: 100,
+        displayAllEquations: true,
         user: {
             name: t('guest')
         }
     })
+
+    const selectedOperations = computed(() => equation_options.active_operation_ids as Operation[])
 
     const isDefaultName = computed(() => {
         return defaultNames.includes(equation_options.user.name) || equation_options.user.name === t('guest')
@@ -35,6 +41,10 @@
         fontFamily: 'var(--font-ui)',
         color: isDefaultName.value ? 'var(--el-text-color-secondary, #909399)' : undefined
     }))
+
+    const onNameFocus = () => {
+        if (isDefaultName.value) equation_options.user.name = ''
+    }
 
     watch(locale, () => {
         if (isDefaultName.value) {
@@ -62,7 +72,84 @@
 
     const v$ = useVuelidate(validations, equation_options)
     const isRunning = ref(false)
+    const isPrintPreviewOpen = ref(false)
     const showOperationError = ref(false)
+    const equations = ref<Equation[]>([])
+    const settingsExpanded = ref(true)
+    const elapsedTimeSeconds = ref(0)
+    const correctAnswers = ref(0)
+    const incorrectAnswers = ref(0)
+    const sessionComplete = ref(false)
+    const hasIncorrectAnswer = ref(false)
+    let timerHandle: ReturnType<typeof setInterval> | undefined
+    let timerStartedAt: number | null = null
+
+    const formattedElapsed = computed(() => {
+        const minutes = Math.floor(elapsedTimeSeconds.value / 60).toString().padStart(2, '0')
+        const seconds = (elapsedTimeSeconds.value % 60).toString().padStart(2, '0')
+        return `${minutes}:${seconds}`
+    })
+
+    const isComplete = computed(() => sessionComplete.value)
+
+    const isPerfect = computed(() => isComplete.value && !hasIncorrectAnswer.value)
+
+    const correctProgress = computed(() => {
+        if (equations.value.length === 0) return '0%'
+        return `${(correctAnswers.value / equations.value.length) * 100}%`
+    })
+
+    const incorrectProgress = computed(() => {
+        if (equations.value.length === 0) return '0%'
+        return `${(incorrectAnswers.value / equations.value.length) * 100}%`
+    })
+
+    const onAnswerValidated = (isCorrect: boolean) => {
+        if (isCorrect) correctAnswers.value += 1
+        else {
+            incorrectAnswers.value += 1
+            hasIncorrectAnswer.value = true
+        }
+    }
+
+    const stopTimer = () => {
+        if (timerHandle !== undefined) {
+            clearInterval(timerHandle)
+            timerHandle = undefined
+        }
+        if (timerStartedAt !== null) {
+            elapsedTimeSeconds.value = Math.floor((Date.now() - timerStartedAt) / 1000)
+            timerStartedAt = null
+        }
+    }
+
+    const onSessionComplete = () => {
+        sessionComplete.value = true
+        stopTimer()
+    }
+
+    const startTimer = () => {
+        stopTimer()
+        elapsedTimeSeconds.value = 0
+        timerStartedAt = Date.now()
+        timerHandle = setInterval(() => {
+            if (timerStartedAt !== null) {
+                elapsedTimeSeconds.value = Math.floor((Date.now() - timerStartedAt) / 1000)
+            }
+        }, 250)
+    }
+
+    onBeforeUnmount(stopTimer)
+
+    const openPrintPreview = () => {
+        isPrintPreviewOpen.value = true
+    }
+
+    defineExpose({ openPrintPreview })
+
+    const onSettingsToggle = (event: Event) => {
+        settingsExpanded.value = (event.currentTarget as HTMLDetailsElement).open
+    }
 
     const fieldMessage = (field: { $error: boolean; $errors: { $message: unknown }[] }) => {
         if (!field.$error || field.$errors.length === 0) return ''
@@ -77,6 +164,9 @@
     const onStart = async () => {
         if (isRunning.value) {
             isRunning.value = false
+            stopTimer()
+            equations.value = []
+            settingsExpanded.value = true
             return
         }
 
@@ -88,74 +178,101 @@
 
         const valid = await v$.value.$validate()
         if (!valid) return
+
+        equations.value = generateListOfEquations(
+            equation_options.numberOfEquations,
+            equation_options.active_operation_ids as Operation[],
+            equation_options.current_num_max,
+        )
+        correctAnswers.value = 0
+        incorrectAnswers.value = 0
+        sessionComplete.value = false
+        hasIncorrectAnswer.value = false
+        settingsExpanded.value = false
         isRunning.value = true
+        startTimer()
     }
 </script>
 
 <template>
   <section class="setup-wrap">
-    <header class="brand">
-      <h1 class="brand-name">{{ t('app_name') }}</h1>
+    <Fireworks v-if="isPerfect" />
+    <header v-if="!isRunning" class="brand">
       <p class="brand-tagline">{{ t('app_tagline') }}</p>
     </header>
 
-    <section class="setup">
+    <section class="setup" :class="{ 'is-running': isRunning }">
       <el-form label-position="top" class="setup-form" :disabled="isRunning" @submit.prevent="onStart">
-        <el-form-item :label="t('pls_enter_your_name')">
-          <el-input
-            id="user-name-input"
-            class="user-name-input"
-            v-model="equation_options.user.name"
-            :class="{ 'is-default-name': isDefaultName }"
-            :input-style="nameInputStyle"
-          />
-        </el-form-item>
-
-        <el-form-item
-          :label="t('lets_do_few_exercises')"
-          :error="fieldMessage(v$.numberOfEquations)"
+        <details
+          class="settings-disclosure"
+          :open="settingsExpanded"
+          @toggle="onSettingsToggle"
         >
-          <el-input-number
-            id="input-num-exercises"
-            v-model="equation_options.numberOfEquations"
-            :min="MIN_NUM_EQUATIONS"
-            :max="MAX_NUM_EQUATIONS"
-            @change="v$.numberOfEquations.$touch()"
-          />
-        </el-form-item>
+          <summary>{{ t('exercise_settings') }}</summary>
+          <div class="settings-fields">
+            <el-form-item :label="t('pls_enter_your_name')">
+              <el-input
+                id="user-name-input"
+                class="user-name-input"
+                v-model="equation_options.user.name"
+                :class="{ 'is-default-name': isDefaultName }"
+                @focus="onNameFocus"
+                :input-style="nameInputStyle"
+              />
+            </el-form-item>
 
-        <el-form-item
-          :label="t('choose_operations')"
-          :error="showOperationError ? t('you_need_to_select_at_least_one_operation') : fieldMessage(v$.active_operation_ids)"
-        >
-          <el-checkbox-group
-            v-model="equation_options.active_operation_ids"
-            class="operations"
-            @change="onOperationsChange"
-          >
-            <el-checkbox
-              v-for="op in equation_options.operations"
-              :key="op.id"
-              :value="op.id"
-              class="op-chip"
+            <el-form-item
+              :label="t('lets_do_few_exercises')"
+              :error="fieldMessage(v$.numberOfEquations)"
             >
-              <span class="op-label">{{ t(op.label) }}</span>
-              <span class="op-symbol">{{ op.symbol }}</span>
-            </el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
+              <el-input-number
+                id="input-num-exercises"
+                v-model="equation_options.numberOfEquations"
+                :min="MIN_NUM_EQUATIONS"
+                :max="MAX_NUM_EQUATIONS"
+                @change="v$.numberOfEquations.$touch()"
+              />
+            </el-form-item>
 
-        <el-form-item :label="t('choose_maximum_number')">
-          <el-select v-model="equation_options.current_num_max" class="limit-select">
-            <el-option
-              v-for="alimit in num_upper_limit_list"
-              :key="alimit"
-              :label="alimit"
-              :value="alimit"
-            />
-          </el-select>
-        </el-form-item>
+            <el-form-item
+              :label="t('choose_operations')"
+              :error="showOperationError ? t('you_need_to_select_at_least_one_operation') : fieldMessage(v$.active_operation_ids)"
+            >
+              <el-checkbox-group
+                v-model="equation_options.active_operation_ids"
+                class="operations"
+                @change="onOperationsChange"
+              >
+                <el-checkbox
+                  v-for="op in equation_options.operations"
+                  :key="op.id"
+                  :value="op.id"
+                  class="op-chip"
+                >
+                  <span class="op-label">{{ t(op.label) }}</span>
+                  <span class="op-symbol">{{ op.symbol }}</span>
+                </el-checkbox>
+              </el-checkbox-group>
+            </el-form-item>
 
+            <el-form-item :label="t('choose_maximum_number')">
+              <el-select v-model="equation_options.current_num_max" class="limit-select">
+                <el-option
+                  v-for="alimit in num_upper_limit_list"
+                  :key="alimit"
+                  :label="alimit"
+                  :value="alimit"
+                />
+              </el-select>
+            </el-form-item>
+
+            <el-form-item>
+              <el-checkbox v-model="equation_options.displayAllEquations">
+                {{ t('show_all_equations') }}
+              </el-checkbox>
+            </el-form-item>
+          </div>
+        </details>
       </el-form>
       <el-button
         :type="isRunning ? 'danger' : 'primary'"
@@ -164,15 +281,63 @@
         :class="{ 'is-running': isRunning }"
         @click="onStart"
       >
-        {{ isRunning ? t('stop') : t('yes_lets_start') }}
+        {{ isRunning ? t('new_session') : t('yes_lets_start') }}
       </el-button>
+      <section v-if="isRunning" class="session-status">
+        <div
+          class="timer-status"
+          role="timer"
+          :aria-label="`${equation_options.user.name}: ${t('elapsed_time')} ${formattedElapsed}`"
+        >
+          <span>{{ equation_options.user.name }}:</span>
+          <span class="timer-reading">
+            <span>{{ t('elapsed_time') }}</span>
+            <font-awesome-icon icon="stopwatch" aria-hidden="true" />
+            <span>{{ formattedElapsed }}</span>
+          </span>
+        </div>
+        <div class="answer-progress-summary">
+          <span class="correct-count">
+            <font-awesome-icon icon="check" aria-hidden="true" />
+            {{ t('correct') }}: {{ correctAnswers }}
+          </span>
+          <span class="incorrect-count">
+            <font-awesome-icon icon="times" aria-hidden="true" />
+            {{ t('incorrect') }}: {{ incorrectAnswers }}
+          </span>
+        </div>
+        <div
+          class="answer-progress"
+          role="progressbar"
+          :aria-label="t('answer_progress')"
+          :aria-valuemin="0"
+          :aria-valuemax="equations.length"
+          :aria-valuenow="correctAnswers + incorrectAnswers"
+        >
+          <span class="progress-correct" :style="{ width: correctProgress }" />
+          <span class="progress-incorrect" :style="{ width: incorrectProgress }" />
+        </div>
+        <h1 v-if="isComplete && hasIncorrectAnswer" class="completion-message">{{ t('all_done_try_again') }}</h1>
+        <h1 v-else-if="isPerfect" class="completion-message">{{ t('great_job') }}</h1>
+      </section>
     </section>
-    <EquationList v-if="isRunning" :count="equation_options.numberOfEquations" />
+    <EquationList v-if="isRunning" :equations="equations" :display-all="equation_options.displayAllEquations" @answer-validated="onAnswerValidated" @complete="onSessionComplete" />
+    <PrintPreview
+      v-if="isPrintPreviewOpen"
+      :count="equation_options.numberOfEquations"
+      :operations="selectedOperations"
+      :max-value="equation_options.current_num_max"
+      @close="isPrintPreviewOpen = false"
+    />
   </section>
 </template>
 
 <style scoped>
 .setup-wrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   width: min(900px, 100%);
   margin: 0 auto;
   animation: rise-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -194,6 +359,7 @@
   text-wrap: balance;
 }
 
+
 .brand-tagline {
   margin: 10px 0 0;
   font-size: 1rem;
@@ -214,6 +380,125 @@
     0 1px 0 rgba(255, 255, 255, 0.5) inset,
     0 24px 50px rgba(0, 0, 0, 0.28);
   backdrop-filter: blur(8px);
+}
+
+.setup-wrap > :not(.fireworks):not(.print-preview):not(.setup) {
+  position: relative;
+  z-index: 1;
+}
+
+.setup.is-running {
+  position: sticky;
+  top: 12px;
+  z-index: 5;
+}
+
+.timer-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  padding-bottom: 14px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-reading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timer-reading :deep(svg) {
+  color: var(--teal-deep);
+}
+
+.session-status {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.answer-progress-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--slate);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.correct-count,
+.incorrect-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.correct-count {
+  color: #168653;
+}
+
+.incorrect-count {
+  color: #c0392b;
+}
+
+.answer-progress {
+  display: flex;
+  width: 100%;
+  height: 4px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(15, 40, 48, 0.12);
+}
+
+.progress-correct {
+  height: 100%;
+  background: #168653;
+  transition: width 180ms ease;
+}
+
+.progress-incorrect {
+  height: 100%;
+  background: #c0392b;
+  transition: width 180ms ease;
+}
+
+.completion-message {
+  margin: 22px 0 0;
+  color: var(--teal-deep);
+  font-family: var(--font-ui);
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.settings-disclosure {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.settings-disclosure summary {
+  padding: 14px 0 10px;
+  color: var(--teal-deep);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.settings-disclosure summary::marker {
+  color: var(--teal);
+}
+
+.settings-fields {
+  padding-top: 8px;
 }
 
 .setup-form :deep(.el-form-item__label) {
@@ -370,7 +655,7 @@
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 

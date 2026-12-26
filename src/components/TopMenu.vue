@@ -8,6 +8,10 @@
 
   const { t, locale } = useI18n()
 
+  const emit = defineEmits<{
+    'print-request': []
+  }>()
+
   const onChangeLanguage = (locale_key: string) => {
     if (locale.value === locale_key) {
       return
@@ -37,6 +41,16 @@
       >
         <font-awesome-icon :icon="['fab', 'github']" />
       </a>
+
+      <button
+        type="button"
+        class="icon-link print-link"
+        :aria-label="t('print_equations')"
+        :title="t('print_equations')"
+        @click="emit('print-request')"
+      >
+        <font-awesome-icon icon="print" />
+      </button>
 
       <el-dropdown trigger="click" @command="onChangeLanguage">
         <button type="button" class="lang-btn" aria-label="Language">

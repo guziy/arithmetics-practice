@@ -1,14 +1,18 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import TopMenu from './components/TopMenu.vue';
 import Options from './components/Options.vue';
+
+const optionsRef = ref<{ openPrintPreview: () => void } | null>(null)
+const openPrintPreview = () => optionsRef.value?.openPrintPreview()
 </script>
 
 <template>
   <div class="app">
     <div class="atmosphere" aria-hidden="true" />
-    <TopMenu />
+    <TopMenu @print-request="openPrintPreview" />
     <main>
-      <Options />
+      <Options ref="optionsRef" />
     </main>
   </div>
 </template>
@@ -54,11 +58,13 @@ textarea {
 .app {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   color: var(--foam);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .atmosphere {
@@ -92,12 +98,15 @@ textarea {
 }
 
 main {
-  padding: 28px 16px 56px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 28px 16px 20px;
 }
 
 @media (min-width: 640px) {
   main {
-    padding: 48px 24px 72px;
+    padding: 48px 24px 20px;
   }
 }
 </style>

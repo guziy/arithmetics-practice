@@ -20,6 +20,7 @@ import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { faTimes } from '@fortawesome/free-solid-svg-icons'
 import { faStopwatch } from '@fortawesome/free-solid-svg-icons'
 import { faGlobe } from '@fortawesome/free-solid-svg-icons'
+import { faPrint } from '@fortawesome/free-solid-svg-icons'
 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 library.add(faUserSecret)
@@ -28,6 +29,7 @@ library.add(faCheck)
 library.add(faTimes)
 library.add(faStopwatch)
 library.add(faGlobe)
+library.add(faPrint)
 
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
 library.add(faGithub)
