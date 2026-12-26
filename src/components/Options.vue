@@ -164,6 +164,8 @@
     const onStart = async () => {
         if (isRunning.value) {
             isRunning.value = false
+            sessionComplete.value = false
+            hasIncorrectAnswer.value = false
             stopTimer()
             equations.value = []
             settingsExpanded.value = true
