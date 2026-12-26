@@ -51,6 +51,7 @@ function getSecondNumber(n1: number, operation: Operation, maxValue: number): nu
     upperLimit = Math.min(upperLimit, maxValue - n1)
   } else if (operation === 'mul' || operation === 'div') {
     lowerLimit = 1
+    upperLimit = Math.max(Math.floor(maxValue / n1), 1)
   }
 
   return randomInteger(lowerLimit, upperLimit)
@@ -72,7 +73,7 @@ export function generateListOfEquations(
   for (let eqId = 0; eqId < count; eqId += 1) {
     const operation = operations[randomInteger(0, operations.length - 1)]
     const n1 = operation === 'mul' || operation === 'div'
-      ? randomInteger(1, Math.floor(Math.sqrt(maxValue)))
+      ? randomInteger(1, Math.floor(Math.sqrt(maxValue)) + 1)
       : randomInteger(2, maxValue)
     const n2 = getSecondNumber(n1, operation, maxValue)
 
