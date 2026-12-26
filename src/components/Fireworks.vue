@@ -181,7 +181,11 @@ const animate = (timestamp: number) => {
 onMounted(() => {
   reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   resizeCanvas()
-  if (!reduceMotion) animationFrame = window.requestAnimationFrame(animate)
+  if (!reduceMotion) {
+    burst(width * 0.28, height * 0.3, palette[0], palette[2])
+    burst(width * 0.72, height * 0.24, palette[1], palette[3])
+    animationFrame = window.requestAnimationFrame(animate)
+  }
   window.addEventListener('resize', resizeCanvas)
 })
 

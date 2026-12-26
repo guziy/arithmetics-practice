@@ -87,7 +87,7 @@ const onAnswerEnter = async (event: KeyboardEvent) => {
         :title="t('validate_answer')"
         @click="validateAnswer"
       >
-        <font-awesome-icon icon="check" aria-hidden="true" />
+        {{ t('validate_answer') }}
       </button>
       <span
         v-else
@@ -103,6 +103,7 @@ const onAnswerEnter = async (event: KeyboardEvent) => {
 
 <style scoped>
 .equation {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -161,25 +162,27 @@ const onAnswerEnter = async (event: KeyboardEvent) => {
 }
 
 .equation-actions {
+  position: absolute;
+  top: -14px;
+  right: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
+  flex: 0 0 auto;
+  min-width: 36px;
+  min-height: 36px;
 }
 
 .validate-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 0;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid rgba(15, 40, 48, 0.2);
   border-radius: 7px;
-  color: #fff;
-  background: var(--teal-deep);
+  color: var(--teal-deep);
+  background: #fff;
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
@@ -187,7 +190,7 @@ const onAnswerEnter = async (event: KeyboardEvent) => {
 }
 
 .validate-button:hover:not(:disabled) {
-  background: #1aa294;
+  background: #eaf7f4;
 }
 
 .validate-button:disabled {
@@ -201,6 +204,15 @@ const onAnswerEnter = async (event: KeyboardEvent) => {
 }
 
 .validation-feedback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid rgba(15, 40, 48, 0.2);
+  border-radius: 7px;
+  background: #fff;
   font-size: 1.6rem;
   font-weight: 700;
   line-height: 1;
