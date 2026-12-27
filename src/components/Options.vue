@@ -221,18 +221,32 @@
               />
             </el-form-item>
 
-            <el-form-item
-              :label="t('lets_do_few_exercises')"
-              :error="fieldMessage(v$.numberOfEquations)"
-            >
-              <el-input-number
-                id="input-num-exercises"
-                v-model="equation_options.numberOfEquations"
-                :min="MIN_NUM_EQUATIONS"
-                :max="MAX_NUM_EQUATIONS"
-                @change="v$.numberOfEquations.$touch()"
-              />
-            </el-form-item>
+            <div class="settings-row">
+              <el-form-item
+                :label="t('lets_do_few_exercises')"
+                :error="fieldMessage(v$.numberOfEquations)"
+              >
+                <el-input-number
+                  id="input-num-exercises"
+                  v-model="equation_options.numberOfEquations"
+                  :min="MIN_NUM_EQUATIONS"
+                  :max="MAX_NUM_EQUATIONS"
+                  :controls="false"
+                  @change="v$.numberOfEquations.$touch()"
+                />
+              </el-form-item>
+
+              <el-form-item :label="t('choose_maximum_number')">
+                <el-select v-model="equation_options.current_num_max" class="limit-select">
+                  <el-option
+                    v-for="alimit in num_upper_limit_list"
+                    :key="alimit"
+                    :label="alimit"
+                    :value="alimit"
+                  />
+                </el-select>
+              </el-form-item>
+            </div>
 
             <el-form-item
               :label="t('choose_operations')"
@@ -247,23 +261,13 @@
                   v-for="op in equation_options.operations"
                   :key="op.id"
                   :value="op.id"
+                  :title="t(op.label)"
                   class="op-chip"
                 >
-                  <span class="op-label">{{ t(op.label) }}</span>
-                  <span class="op-symbol">{{ op.symbol }}</span>
+                  <span class="sr-only">{{ t(op.label) }}</span>
+                  <span class="op-symbol" aria-hidden="true">{{ op.symbol }}</span>
                 </el-checkbox>
               </el-checkbox-group>
-            </el-form-item>
-
-            <el-form-item :label="t('choose_maximum_number')">
-              <el-select v-model="equation_options.current_num_max" class="limit-select">
-                <el-option
-                  v-for="alimit in num_upper_limit_list"
-                  :key="alimit"
-                  :label="alimit"
-                  :value="alimit"
-                />
-              </el-select>
             </el-form-item>
 
             <el-form-item>
@@ -502,10 +506,18 @@
   padding-top: 8px;
 }
 
+.settings-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
 .setup-form :deep(.el-form-item__label) {
   color: var(--slate);
   font-weight: 500;
   font-size: 0.9rem;
+  line-height: 1.25;
   margin-bottom: 4px !important;
 }
 
@@ -525,7 +537,7 @@
 }
 
 .setup-form :deep(.el-input-number) {
-  width: 160px;
+  width: 100%;
 }
 
 .setup-form :deep(.el-input-number .el-input__wrapper) {
@@ -535,7 +547,7 @@
 
 .operations {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   width: 100%;
 }
@@ -549,10 +561,9 @@
 .operations :deep(.el-checkbox__label) {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: center;
   width: 100%;
-  padding: 10px 12px;
+  padding: 10px 8px;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: #fff;
@@ -575,14 +586,27 @@
   transform: translateY(-1px);
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .op-symbol {
   font-family: var(--font-display);
-  font-size: 1.05rem;
-  opacity: 0.75;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .limit-select {
-  width: 140px;
+  width: 100%;
 }
 
 .start-button {
@@ -664,10 +688,6 @@
   .setup {
     padding: 22px 16px 18px;
     border-radius: 18px;
-  }
-
-  .operations {
-    grid-template-columns: 1fr;
   }
 
   .brand {
