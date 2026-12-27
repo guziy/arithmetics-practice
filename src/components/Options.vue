@@ -12,7 +12,6 @@
     } from '../util/constants'
     import { get_operations } from '../util/operations'
     import EquationList from './EquationList.vue'
-    import Fireworks from './Fireworks.vue'
     import PrintPreview from './PrintPreview.vue'
     import { generateListOfEquations, type Operation, type Equation } from '../util/equation'
 
@@ -198,7 +197,6 @@
 
 <template>
   <section class="setup-wrap">
-    <Fireworks v-if="isPerfect" />
     <header v-if="!isRunning" class="brand">
       <p class="brand-tagline">{{ t('app_tagline') }}</p>
     </header>
@@ -337,6 +335,7 @@
 <style scoped>
 .setup-wrap {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -384,7 +383,7 @@
   backdrop-filter: blur(8px);
 }
 
-.setup-wrap > :not(.fireworks):not(.print-preview):not(.setup) {
+.setup-wrap > :not(.print-preview) {
   position: relative;
   z-index: 1;
 }
