@@ -320,7 +320,7 @@
         <h1 v-if="isComplete && hasIncorrectAnswer" class="completion-message">{{ t('all_done_try_again') }}</h1>
         <h1 v-else-if="isPerfect" class="completion-message">{{ t('great_job') }}</h1>
         <div v-if="isPerfect" class="completion-applause" aria-hidden="true">
-          <span>👏</span><span>👏</span><span>👏</span>
+          <span class="applause-hand-left">🫱</span><span class="applause-hand-right">🫲</span>
         </div>
       </section>
     </section>
@@ -486,7 +486,7 @@
 .completion-applause {
   display: flex;
   justify-content: center;
-  gap: 0.18em;
+  gap: 0.08em;
   margin-top: 10px;
   font-size: clamp(1.8rem, 6vw, 2.4rem);
   line-height: 1;
@@ -494,21 +494,27 @@
 
 .completion-applause span {
   display: inline-block;
-  transform-origin: center bottom;
-  animation: applause-clap 520ms ease-in-out infinite alternate;
+  animation-duration: 520ms;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
 }
 
-.completion-applause span:nth-child(2) {
-  animation-delay: -260ms;
+.applause-hand-left {
+  animation-name: clap-left;
 }
 
-.completion-applause span:nth-child(3) {
-  animation-delay: -390ms;
+.applause-hand-right {
+  animation-name: clap-right;
 }
 
-@keyframes applause-clap {
-  from { transform: rotate(-12deg) scale(0.9); }
-  to { transform: rotate(12deg) scale(1.08); }
+@keyframes clap-left {
+  0%, 100% { transform: translateX(-0.16em); }
+  45%, 60% { transform: translateX(0.1em) scale(0.94); }
+}
+
+@keyframes clap-right {
+  0%, 100% { transform: translateX(0.16em); }
+  45%, 60% { transform: translateX(-0.1em) scale(0.94); }
 }
 
 .settings-disclosure {
