@@ -12,7 +12,6 @@
     } from '../util/constants'
     import { get_operations } from '../util/operations'
     import EquationList from './EquationList.vue'
-    import Fireworks from './Fireworks.vue'
     import PrintPreview from './PrintPreview.vue'
     import { generateListOfEquations, type Operation, type Equation } from '../util/equation'
 
@@ -198,7 +197,6 @@
 
 <template>
   <section class="setup-wrap">
-    <Fireworks v-if="isPerfect" />
     <header v-if="!isRunning" class="brand">
       <p class="brand-tagline">{{ t('app_tagline') }}</p>
     </header>
@@ -321,6 +319,7 @@
         </div>
         <h1 v-if="isComplete && hasIncorrectAnswer" class="completion-message">{{ t('all_done_try_again') }}</h1>
         <h1 v-else-if="isPerfect" class="completion-message">{{ t('great_job') }}</h1>
+        <div v-if="isPerfect" class="completion-applause" aria-hidden="true">👏 👏 👏</div>
       </section>
     </section>
     <EquationList v-if="isRunning" :equations="equations" :display-all="equation_options.displayAllEquations" @answer-validated="onAnswerValidated" @complete="onSessionComplete" />
@@ -385,7 +384,7 @@
   backdrop-filter: blur(8px);
 }
 
-.setup-wrap > :not(.fireworks):not(.print-preview) {
+.setup-wrap > :not(.print-preview) {
   position: relative;
   z-index: 1;
 }
@@ -479,6 +478,13 @@
   font-size: clamp(1.8rem, 6vw, 2.6rem);
   font-weight: 700;
   line-height: 1.1;
+  text-align: center;
+}
+
+.completion-applause {
+  margin-top: 10px;
+  font-size: clamp(1.8rem, 6vw, 2.4rem);
+  line-height: 1;
   text-align: center;
 }
 
