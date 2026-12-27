@@ -10,7 +10,6 @@ declare module 'vue' {
   export interface GlobalComponents {
     Equation: typeof import('./src/components/Equation.vue')['default']
     EquationList: typeof import('./src/components/EquationList.vue')['default']
-    Fireworks: typeof import('./src/components/Fireworks.vue')['default']
     Footer: typeof import('./src/components/Footer.vue')['default']
     Options: typeof import('./src/components/Options.vue')['default']
     PrintPreview: typeof import('./src/components/PrintPreview.vue')['default']
