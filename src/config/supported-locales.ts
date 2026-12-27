@@ -1,5 +1,6 @@
 export const supportedLocales = {
     'en': 'English',
     'fr': 'Français',
-    'uk': 'Українська' 
+    'uk': 'Українська',
+    'ja': '日本語'
 }
