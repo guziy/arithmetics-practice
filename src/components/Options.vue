@@ -17,7 +17,7 @@
 
     const { t, locale } = useI18n()
 
-    const defaultNames = ['Guest', 'Invité', 'Гість']
+    const defaultNames = ['Guest', 'Invité', 'Гість', 'ゲスト']
 
     const equation_options = reactive({
         numberOfEquations: DEFAULT_NUM_EQUATIONS,
