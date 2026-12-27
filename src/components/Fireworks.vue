@@ -19,5 +19,6 @@
   height: 100%;
   object-fit: cover;
   opacity: 0.72;
+  mix-blend-mode: screen;
 }
 </style>
