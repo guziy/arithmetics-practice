@@ -319,7 +319,9 @@
         </div>
         <h1 v-if="isComplete && hasIncorrectAnswer" class="completion-message">{{ t('all_done_try_again') }}</h1>
         <h1 v-else-if="isPerfect" class="completion-message">{{ t('great_job') }}</h1>
-        <div v-if="isPerfect" class="completion-applause" aria-hidden="true">👏 👏 👏</div>
+        <div v-if="isPerfect" class="completion-applause" aria-hidden="true">
+          <span>👏</span><span>👏</span><span>👏</span>
+        </div>
       </section>
     </section>
     <EquationList v-if="isRunning" :equations="equations" :display-all="equation_options.displayAllEquations" @answer-validated="onAnswerValidated" @complete="onSessionComplete" />
@@ -482,10 +484,31 @@
 }
 
 .completion-applause {
+  display: flex;
+  justify-content: center;
+  gap: 0.18em;
   margin-top: 10px;
   font-size: clamp(1.8rem, 6vw, 2.4rem);
   line-height: 1;
-  text-align: center;
+}
+
+.completion-applause span {
+  display: inline-block;
+  transform-origin: center bottom;
+  animation: applause-clap 520ms ease-in-out infinite alternate;
+}
+
+.completion-applause span:nth-child(2) {
+  animation-delay: -260ms;
+}
+
+.completion-applause span:nth-child(3) {
+  animation-delay: -390ms;
+}
+
+@keyframes applause-clap {
+  from { transform: rotate(-12deg) scale(0.9); }
+  to { transform: rotate(12deg) scale(1.08); }
 }
 
 .settings-disclosure {
@@ -686,7 +709,8 @@
 @media (prefers-reduced-motion: reduce) {
   .setup-wrap,
   .operations :deep(.el-checkbox__label),
-  .start-button {
+  .start-button,
+  .completion-applause span {
     animation: none;
     transition: none;
   }
