@@ -319,9 +319,6 @@
         </div>
         <h1 v-if="isComplete && hasIncorrectAnswer" class="completion-message">{{ t('all_done_try_again') }}</h1>
         <h1 v-else-if="isPerfect" class="completion-message">{{ t('great_job') }}</h1>
-        <div v-if="isPerfect" class="completion-applause" aria-hidden="true">
-          <span class="applause-hand-left">🫱</span><span class="applause-hand-right">🫲</span>
-        </div>
       </section>
     </section>
     <EquationList v-if="isRunning" :equations="equations" :display-all="equation_options.displayAllEquations" @answer-validated="onAnswerValidated" @complete="onSessionComplete" />
@@ -481,40 +478,6 @@
   font-weight: 700;
   line-height: 1.1;
   text-align: center;
-}
-
-.completion-applause {
-  display: flex;
-  justify-content: center;
-  gap: 0.08em;
-  margin-top: 10px;
-  font-size: clamp(1.8rem, 6vw, 2.4rem);
-  line-height: 1;
-}
-
-.completion-applause span {
-  display: inline-block;
-  animation-duration: 520ms;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-
-.applause-hand-left {
-  animation-name: clap-left;
-}
-
-.applause-hand-right {
-  animation-name: clap-right;
-}
-
-@keyframes clap-left {
-  0%, 100% { transform: translateX(-0.16em); }
-  45%, 60% { transform: translateX(0.1em) scale(0.94); }
-}
-
-@keyframes clap-right {
-  0%, 100% { transform: translateX(0.16em); }
-  45%, 60% { transform: translateX(-0.1em) scale(0.94); }
 }
 
 .settings-disclosure {
@@ -715,8 +678,7 @@
 @media (prefers-reduced-motion: reduce) {
   .setup-wrap,
   .operations :deep(.el-checkbox__label),
-  .start-button,
-  .completion-applause span {
+  .start-button {
     animation: none;
     transition: none;
   }
