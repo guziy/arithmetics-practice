@@ -7,6 +7,9 @@ If you would like to contribute by translating the interface to your language, p
 
 
 ## Project setup
+
+Requires Node.js 22 or newer and Yarn 1.
+
 ```
 yarn install
 ```
@@ -28,4 +31,3 @@ yarn lint
 
 ### Customize configuration
 See [Configuration Reference](https://cli.vuejs.org/config/).
-

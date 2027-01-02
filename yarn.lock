@@ -534,10 +534,10 @@
   resolved "https://registry.yarnpkg.com/@ungap/structured-clone/-/structured-clone-1.2.0.tgz#756641adb587851b5ccb3e095daf27ae581c8406"
   integrity sha512-zuVdFrMJiuCDQUMCzQaD6KL28MjnqqN8XnAqiEq9PNm/hCPTSGfrXCOfwj1ow4LFb/tNymJPwsNbVePc1xFqrQ==
 
-"@vitejs/plugin-vue@^5.0.3":
-  version "5.0.3"
-  resolved "https://registry.yarnpkg.com/@vitejs/plugin-vue/-/plugin-vue-5.0.3.tgz#164b36653910d27c130cf6c945b4bd9bde5bcbee"
-  integrity sha512-b8S5dVS40rgHdDrw+DQi/xOM9ed+kSRZzfm1T74bMmBDCd8XO87NKlFYInzCtwvtWwXZvo1QxE2OSspTATWrbA==
+"@vitejs/plugin-vue@^5.2.4":
+  version "5.2.4"
+  resolved "https://registry.yarnpkg.com/@vitejs/plugin-vue/-/plugin-vue-5.2.4.tgz#9e8a512eb174bfc2a333ba959bbf9de428d89ad8"
+  integrity sha512-7Yx/SXSOcQq5HiiV3orevHUFn+pmMB4cgbEkDYgnkUWb0WfeQ/wa2yFv6D5ICiCQOVpjA7vYDXrC7AGO8yjDHA==
 
 "@volar-plugins/vetur@^2.0.0":
   version "2.0.0"
@@ -2088,10 +2088,10 @@ node-forge@^1.5.0:
   resolved "https://registry.yarnpkg.com/node-forge/-/node-forge-1.5.0.tgz#327a95429451fbe740c22f6874c195cdad133847"
   integrity sha512-tgu4P1sZf7VLoFb6MYApMTG1R2wEItBN7GFtY180fgwO7ePGH7yIzRK97YsRiRJJZZTwEFOHnz+naCvz8DJgMQ==
 
-node@^21.2.0:
-  version "21.2.0"
-  resolved "https://registry.yarnpkg.com/node/-/node-21.2.0.tgz#0d196cc33997ab65feb2ffe30d10d961a7de7259"
-  integrity sha512-oiHX7SXGdO1wyg0/lZ1ZMy1iS7GgumsT5Ptt5BOye1WniC8OJ2TtYRuWfqNoKrUlYzI4+Bv1+NH5eDgxuThU2A==
+node@^22:
+  version "22.24.0"
+  resolved "https://registry.yarnpkg.com/node/-/node-22.24.0.tgz#b397d9eb6b1e5f484f1dca4b81e3a076cbd7b275"
+  integrity sha512-vvh8gR+q+mfWcKUeii6arB4jiFlxwka++dnSoenlJ0FF+IRKozdlBgxPzrG8Kdrs1YLK+1kIvMzIw7kVptOgtg==
   dependencies:
     node-bin-setup "^1.0.0"
 
