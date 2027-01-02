@@ -23,6 +23,10 @@ Read this file before changing project code. These are project-specific working 
 - Do not run checks unless the user asks for verification.
 - Avoid adding dependencies when the existing Vue and project tooling can handle the task.
 
+## Commit messages
+
+- Do not add a Copilot co-author trailer to commits in this repository.
+
 ## Arithmetic session behavior
 
 - Keep the Vue `Equation` model and generator aligned with `python/algorithm.py`. Validation must compare the user input with the value at `hidden_index` (left operand, right operand, or result), and `None`/empty input is invalid.

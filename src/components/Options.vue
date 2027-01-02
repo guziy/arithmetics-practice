@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { reactive, computed, onBeforeUnmount, ref, watch } from 'vue'
+    import { reactive, computed, onBeforeUnmount, ref } from 'vue'
     import { useI18n } from 'vue-i18n'
     import { required, minValue, maxValue, integer, helpers } from '@vuelidate/validators'
     import useVuelidate from '@vuelidate/core'
@@ -15,9 +15,7 @@
     import PrintPreview from './PrintPreview.vue'
     import { generateListOfEquations, type Operation, type Equation } from '../util/equation'
 
-    const { t, locale } = useI18n()
-
-    const defaultNames = ['Guest', 'Invité', 'Гість', 'ゲスト']
+    const { t } = useI18n()
 
     const equation_options = reactive({
         numberOfEquations: DEFAULT_NUM_EQUATIONS,
@@ -26,30 +24,24 @@
         current_num_max: num_upper_limits_list[2],
         displayAllEquations: true,
         user: {
-            name: t('guest')
+            name: ''
         }
     })
 
     const selectedOperations = computed(() => equation_options.active_operation_ids as Operation[])
 
-    const isDefaultName = computed(() => {
-        return defaultNames.includes(equation_options.user.name) || equation_options.user.name === t('guest')
+    const isNameFocused = ref(false)
+    const isDefaultName = computed(() => equation_options.user.name === '')
+    const displayName = computed(() => equation_options.user.name || t('guest'))
+    const nameInput = computed({
+        get: () => isDefaultName.value && isNameFocused.value ? '' : displayName.value,
+        set: (value: string) => { equation_options.user.name = value }
     })
 
     const nameInputStyle = computed(() => ({
         fontFamily: 'var(--font-ui)',
         color: isDefaultName.value ? 'var(--el-text-color-secondary, #909399)' : undefined
     }))
-
-    const onNameFocus = () => {
-        if (isDefaultName.value) equation_options.user.name = ''
-    }
-
-    watch(locale, () => {
-        if (isDefaultName.value) {
-            equation_options.user.name = t('guest')
-        }
-    })
 
     const exerciseCountMessage = () =>
         `${t('number_of_exercises_should_be')} ${MIN_NUM_EQUATIONS} ${t('and')} ${MAX_NUM_EQUATIONS}`
@@ -214,9 +206,10 @@
               <el-input
                 id="user-name-input"
                 class="user-name-input"
-                v-model="equation_options.user.name"
+                v-model="nameInput"
                 :class="{ 'is-default-name': isDefaultName }"
-                @focus="onNameFocus"
+                @focus="isNameFocused = true"
+                @blur="isNameFocused = false"
                 :input-style="nameInputStyle"
               />
             </el-form-item>
@@ -291,9 +284,9 @@
         <div
           class="timer-status"
           role="timer"
-          :aria-label="`${equation_options.user.name}: ${t('elapsed_time')} ${formattedElapsed}`"
+          :aria-label="`${displayName}: ${t('elapsed_time')} ${formattedElapsed}`"
         >
-          <span>{{ equation_options.user.name }}:</span>
+          <span>{{ displayName }}:</span>
           <span class="timer-reading">
             <span>{{ t('elapsed_time') }}</span>
             <font-awesome-icon icon="stopwatch" aria-hidden="true" />
