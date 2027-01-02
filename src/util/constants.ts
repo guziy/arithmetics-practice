@@ -4,7 +4,7 @@ export const MAX_NUM_EQUATIONS = 500;
 
 export const MIN_NUM_EQUATIONS = 5;
 
-export const num_upper_limit_list = [20, 50, 100, 500, 1000, 10000]
+export const num_upper_limits_list = [20, 50, 100, 500, 1000, 10000]
 
 
 export const all_operations_ids = ["add", "sub", "mul", "div"]
@@ -29,4 +29,3 @@ export const initially_selected_operations = ["add", "sub"]
 
 //default number of equations
 export const DEFAULT_NUM_EQUATIONS = 10;
-

@@ -8,7 +8,7 @@
         initially_selected_operations,
         MAX_NUM_EQUATIONS,
         MIN_NUM_EQUATIONS,
-        num_upper_limit_list
+        num_upper_limits_list
     } from '../util/constants'
     import { get_operations } from '../util/operations'
     import EquationList from './EquationList.vue'
@@ -23,7 +23,7 @@
         numberOfEquations: DEFAULT_NUM_EQUATIONS,
         operations: get_operations(),
         active_operation_ids: initially_selected_operations,
-        current_num_max: 100,
+        current_num_max: num_upper_limits_list[2],
         displayAllEquations: true,
         user: {
             name: t('guest')
@@ -239,7 +239,7 @@
               <el-form-item :label="t('choose_maximum_number')">
                 <el-select v-model="equation_options.current_num_max" class="limit-select">
                   <el-option
-                    v-for="alimit in num_upper_limit_list"
+                    v-for="alimit in num_upper_limits_list"
                     :key="alimit"
                     :label="alimit"
                     :value="alimit"
